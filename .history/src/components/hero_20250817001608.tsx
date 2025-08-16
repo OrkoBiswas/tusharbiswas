@@ -1,0 +1,238 @@
+'use client';
+
+import React, { useState, useRef } from 'react';
+import { motion } from 'framer-motion';
+
+export default function Hero() {
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const ref = useRef<HTMLElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!ref.current) return;
+
+    const rect = ref.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    const mouseX = e.clientX - centerX;
+    const mouseY = e.clientY - centerY;
+    
+    // Calculate tilt based on mouse position (max 25 degrees)
+    const tiltX = (mouseY / rect.height) * -25;
+    const tiltY = (mouseX / rect.width) * 25;
+    
+    setRotateX(tiltX);
+    setRotateY(tiltY);
+  };
+
+  const handleMouseLeave = () => {
+    setRotateX(0);
+    setRotateY(0);
+  };
+
+  return (
+    <section 
+      ref={ref}
+      className="relative min-h-screen bg-black overflow-hidden flex items-center justify-center"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        perspective: '1000px',
+      }}
+    >
+      {/* Static Grid Background - No Animation */}
+      <div className="absolute inset-0 opacity-10">
+        <div 
+          className="w-full h-full" 
+          style={{
+            backgroundImage: `
+              linear-gradient(rgba(6, 182, 212, 0.3) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(6, 182, 212, 0.3) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px',
+            transform: 'perspective(500px) rotateX(60deg)',
+            transformOrigin: 'center bottom'
+          }}
+        />
+      </div>
+
+      {/* Static 3D Cubes - No Background Animation */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Top Left Cube - Static */}
+        <div
+          className="absolute top-20 left-20 w-16 h-16 bg-gradient-to-br from-cyan-400/20 to-cyan-600/20 border border-cyan-400/30 backdrop-blur-sm"
+          style={{ 
+            transform: 'rotateX(45deg) rotateY(45deg)',
+            boxShadow: '0 0 20px rgba(6, 182, 212, 0.2)'
+          }}
+        />
+
+        {/* Top Center Cubes - Static */}
+        <div
+          className="absolute top-16 left-1/2 transform -translate-x-1/2 w-12 h-12 bg-gradient-to-br from-teal-400/20 to-teal-600/20 border border-teal-400/30 backdrop-blur-sm"
+          style={{ 
+            transform: 'rotateX(45deg) rotateY(45deg)',
+            boxShadow: '0 0 15px rgba(20, 184, 166, 0.2)'
+          }}
+        />
+
+        <div
+          className="absolute top-12 left-1/2 transform translate-x-8 w-10 h-10 bg-gradient-to-br from-cyan-500/20 to-cyan-700/20 border border-cyan-500/30 backdrop-blur-sm"
+          style={{ 
+            transform: 'rotateX(45deg) rotateY(45deg)',
+            boxShadow: '0 0 12px rgba(6, 182, 212, 0.2)'
+          }}
+        />
+
+        {/* Top Right Cubes - Static */}
+        <div
+          className="absolute top-24 right-32 w-14 h-14 bg-gradient-to-br from-teal-400/20 to-teal-600/20 border border-teal-400/30 backdrop-blur-sm"
+          style={{ 
+            transform: 'rotateX(45deg) rotateY(45deg)',
+            boxShadow: '0 0 18px rgba(20, 184, 166, 0.2)'
+          }}
+        />
+
+        <div
+          className="absolute top-8 right-20 w-8 h-8 bg-gradient-to-br from-cyan-400/20 to-cyan-600/20 border border-cyan-400/30 backdrop-blur-sm"
+          style={{ 
+            transform: 'rotateX(45deg) rotateY(45deg)',
+            boxShadow: '0 0 10px rgba(6, 182, 212, 0.2)'
+          }}
+        />
+      </div>
+
+      {/* 3D Tiltable Content */}
+      <motion.div 
+        className="relative z-10 text-center px-6 max-w-6xl mx-auto"
+        animate={{
+          rotateX: rotateX,
+          rotateY: rotateY,
+          scale: rotateX !== 0 || rotateY !== 0 ? 1.05 : 1
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 300,
+          damping: 30
+        }}
+        style={{
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        {/* Main Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="space-y-4"
+        >
+          {/* First Line - Short, Unique, Professional */}
+          <motion.h1 
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-none cursor-text select-text"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            style={{ transform: 'translateZ(50px)' }}
+          >
+            <span className="text-white block">GROW. DESIGN. CONVERT.</span>
+          </motion.h1>
+
+          {/* Second Line with Gradient - Short, Unique, Professional */}
+          <motion.h1 
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-none cursor-text select-text"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            style={{ transform: 'translateZ(80px)' }}
+          >
+            <span className="bg-gradient-to-r from-cyan-400 via-cyan-500 to-teal-400 bg-clip-text text-transparent block relative">
+              MARKETING • DESIGN • WORDPRESS
+              <span className="absolute inset-0 bg-gradient-to-r from-cyan-400 via-cyan-500 to-teal-400 bg-clip-text text-transparent blur-lg opacity-50">
+                MARKETING • DESIGN • WORDPRESS
+              </span>
+              <span className="absolute inset-0 bg-gradient-to-r from-cyan-400 via-cyan-500 to-teal-400 bg-clip-text text-transparent blur-xl opacity-25">
+                MARKETING • DESIGN • WORDPRESS
+              </span>
+            </span>
+          </motion.h1>
+        </motion.div>
+
+        {/* Subtitle */}
+        <motion.p 
+          className="text-white/80 text-lg sm:text-xl md:text-2xl font-medium tracking-wider mt-8 lg:mt-12 cursor-text select-text"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+          style={{ transform: 'translateZ(30px)' }}
+        >
+          Meta & Google Ads Specialist • WordPress Theme Expert
+        </motion.p>
+
+        {/* Enhanced CTA Button with 3D effect */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.8 }}
+          className="mt-12 lg:mt-16"
+          style={{ transform: 'translateZ(60px)' }}
+        >
+          <motion.a
+            href="#contact"
+            className="group relative inline-block px-8 py-4 bg-gradient-to-r from-cyan-500 to-teal-500 text-white font-semibold rounded-full transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/25 cursor-pointer"
+            whileHover={{ 
+              scale: 1.05,
+              rotateY: 5,
+              rotateX: -5,
+            }}
+            whileTap={{ scale: 0.95 }}
+            transition={{
+              type: "spring",
+              stiffness: 400,
+              damping: 25
+            }}
+          >
+            <span className="relative z-10">Scale Your Business</span>
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-600 to-teal-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          </motion.a>
+        </motion.div>
+      </motion.div>
+
+      {/* Animated Scroll Down Arrow */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 1.2 }}
+        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20"
+      >
+        <motion.div
+          animate={{ y: [0, 10, 0] }}
+          transition={{ 
+            duration: 2,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+          className="flex flex-col items-center cursor-pointer"
+        >
+          <span className="text-white/60 text-sm font-medium mb-2 tracking-wide">SCROLL</span>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="text-white/60 animate-bounce"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+        </motion.div>
+      </motion.div>
+
+      {/* Bottom Gradient Fade */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent"></div>
+    </section>
+  );
+}
